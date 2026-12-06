@@ -244,9 +244,13 @@ yourls_html_logo();
 yourls_html_menu() ;
 
 yourls_do_action( 'admin_page_before_content' );
-
-if ( !$is_bookmark ) { ?>
-    <p><?php echo $search_sentence; ?></p>
+?>
+<div class="dashboard-summary">
+<?php if ( !$is_bookmark ) { ?>
+    <div>
+    <?php if ( !empty( $search_sentence ) ) { ?>
+        <p><?php echo $search_sentence; ?></p>
+    <?php } ?>
     <p><?php
         if ( $total_items === 0 ) {
             printf( yourls__( 'No URLs.' ) );
@@ -258,8 +262,10 @@ if ( !$is_bookmark ) { ?>
                 echo ", " . sprintf( yourls_n( 'counting <strong>1</strong> click', 'counting <strong>%s</strong> clicks', $total_items_clicks ), yourls_number_format_i18n( $total_items_clicks ) );
         }
     ?>.</p>
+    </div>
 <?php } ?>
 <p id="overall_tracking"><?php printf( yourls__( 'Overall, tracking <strong class="increment">%1$s</strong> links, <strong>%2$s</strong> clicks, and counting!' ), yourls_number_format_i18n( $total_urls ), yourls_number_format_i18n( $total_clicks ) ); ?></p>
+</div>
 <?php
 
 yourls_do_action( 'admin_page_before_form' );

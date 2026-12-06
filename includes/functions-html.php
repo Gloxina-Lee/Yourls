@@ -10,9 +10,10 @@ function yourls_html_logo() {
     ?>
     <header role="banner">
     <h1>
-        <a href="<?php echo yourls_admin_url( 'index.php' ) ?>" title="YOURLS"><span>YOURLS</span>: <span>Y</span>our <span>O</span>wn <span>URL</span> <span>S</span>hortener<br/>
+        <a href="<?php echo yourls_admin_url( 'index.php' ) ?>" title="YOURLS"><span class="yourls-tagline"><span>YOURLS</span>: <span>Y</span>our <span>O</span>wn <span>URL</span> <span>S</span>hortener</span>
         <img src="<?php yourls_site_url(); ?>/images/yourls-logo.svg?v=<?php echo YOURLS_VERSION; ?>" id="yourls-logo" alt="YOURLS" title="YOURLS" /></a>
     </h1>
+    <span class="yourls-site-badge"><?php echo yourls_esc_html( preg_replace( '@^https?://@', '', yourls_get_yourls_site() ) ); ?></span>
     </header>
     <?php
     yourls_do_action( 'html_logo' );
@@ -89,6 +90,7 @@ function yourls_html_head( $context = 'index', $title = '' ) {
 <head>
     <title><?php echo yourls_esc_html($title); ?></title>
     <meta http-equiv="Content-Type" content="<?php echo yourls_apply_filter( 'html_head_meta_content-type', 'text/html; charset=utf-8' ); ?>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content="YOURLS <?php echo YOURLS_VERSION ?>" />
     <meta name="description" content="YOURLS &raquo; Your Own URL Shortener' | <?php yourls_site_url(); ?>" />
     <?php yourls_do_action('html_head_meta', $context); ?>
@@ -191,13 +193,19 @@ function yourls_html_addnew( string $url = '', string $keyword = '' ) {
     <div id="new_url">
         <div>
             <form id="new_url_form" action="" method="get">
-                <div>
-                    <label for="add-url"><strong><?php yourls_e( 'Enter the URL' ); ?></strong></label>:
-                    <input type="text" id="add-url" name="url" value="<?php echo yourls_esc_attr($url); ?>" class="text" size="80" placeholder="https://" />
-                    <label for="add-keyword"><?php yourls_e( 'Optional '); ?> : <strong><?php yourls_e('Custom short URL'); ?></strong></label>:
-                    <input type="text" id="add-keyword" name="keyword" value="<?php echo yourls_esc_attr($keyword); ?>" class="text" size="8" />
-                    <?php yourls_nonce_field( 'add_url', 'nonce-add' ); ?>
-                    <input type="button" id="add-button" name="add-button" value="<?php yourls_e( 'Shorten The URL' ); ?>" class="button" onclick="add_link();" />
+                <div class="add-url-row">
+                    <div class="form-field form-field-url">
+                        <label for="add-url"><strong><?php yourls_e( 'Enter the URL' ); ?></strong></label>
+                        <input type="text" id="add-url" name="url" value="<?php echo yourls_esc_attr($url); ?>" class="text" size="80" placeholder="https://" />
+                    </div>
+                    <div class="form-field form-field-keyword">
+                        <label for="add-keyword"><?php yourls_e( 'Optional '); ?>: <strong><?php yourls_e('Custom short URL'); ?></strong></label>
+                        <input type="text" id="add-keyword" name="keyword" value="<?php echo yourls_esc_attr($keyword); ?>" class="text" size="8" placeholder="custom" />
+                    </div>
+                    <div class="form-field form-field-action">
+                        <?php yourls_nonce_field( 'add_url', 'nonce-add' ); ?>
+                        <input type="button" id="add-button" name="add-button" value="<?php yourls_e( 'Shorten The URL' ); ?>" class="button primary" onclick="add_link();" />
+                    </div>
                 </div>
             </form>
             <div id="feedback" style="display:none"></div>
@@ -267,6 +275,7 @@ function yourls_html_tfooter( array $params = [] ):void {
             <div id="filter_form">
                 <form action="" method="get">
                     <div id="filter_options">
+                        <div class="filter-group">
                         <?php
 
                         // First search control: text to search
@@ -281,7 +290,6 @@ function yourls_html_tfooter( array $params = [] ):void {
                         $_select = yourls_html_select( 'search_in', $_options, $search_in, false, yourls__( 'Search in' ) );
                         /* //translators: "Search for <input field with text to search> in <select dropdown with URL, title...>" */
                         yourls_se( 'Search for %1$s in %2$s', $_input , $_select );
-                        echo "&ndash;\n";
 
                         // Second search control: order by
                         $_options = array(
@@ -301,14 +309,15 @@ function yourls_html_tfooter( array $params = [] ):void {
                         $_select2 = yourls_html_select( 'sort_order', $_options, $sort_order, false,  yourls__( 'Sort order' ) );
                         /* //translators: "Order by <criteria dropdown (date, clicks...)> in <order dropdown (Descending or Ascending)>" */
                         yourls_se( 'Order by %1$s %2$s', $_select , $_select2 );
-                        echo "&ndash;\n";
 
                         // Third search control: Show XX rows
                         /* //translators: "Show <text field> rows" */
                         $_input = '<input aria-label="' .yourls__( 'Number of rows to show' ). '" type="text" name="perpage" class="text" size="2" value="' . yourls_esc_attr($perpage) . '" />';
                         yourls_se( 'Show %s rows',  $_input );
-                        echo "<br/>\n";
-
+                        ?>
+                        </div>
+                        <div class="filter-group">
+                        <?php
                         // Fourth search control: Show links with more than XX clicks
                         $_options = array(
                             'more' => yourls__( 'more' ),
@@ -318,7 +327,6 @@ function yourls_html_tfooter( array $params = [] ):void {
                         $_input  = '<input aria-label="' .yourls__( 'Number of clicks' ). '" type="text" name="click_limit" class="text" size="4" value="' . yourls_esc_attr($click_limit) . '" /> ';
                         /* //translators: "Show links with <more/less> than <text field> clicks" */
                         yourls_se( 'Show links with %1$s than %2$s clicks', $_select, $_input );
-                        echo "<br/>\n";
 
                         // Fifth search control: Show links created before/after/between ...
                         $_options = array(
@@ -333,10 +341,10 @@ function yourls_html_tfooter( array $params = [] ):void {
                         /* //translators: "Show links created <before/after/between> <date input> <"and" if applicable> <date input if applicable>" */
                         yourls_se( 'Show links created %1$s %2$s %3$s %4$s', $_select, $_input, $_and, $_input2 );
                         ?>
+                        </div>
 
                         <div id="filter_buttons">
                             <input type="submit" id="submit-sort" value="<?php yourls_e('Search'); ?>" class="button primary" />
-                            &nbsp;
                             <input type="button" id="submit-clear-filter" value="<?php yourls_e('Clear'); ?>" class="button" onclick="window.parent.location.href = 'index.php'" />
                         </div>
 
@@ -468,6 +476,7 @@ function yourls_share_box( $longurl, $shorturl, $title = '', $text='', $shortlin
     ?>
 
     <div id="shareboxes" <?php echo $hidden; ?>>
+        <div class="shareboxes-grid">
 
         <?php yourls_do_action( 'shareboxes_before', $longurl, $shorturl, $title, $text ); ?>
 
@@ -502,6 +511,7 @@ function yourls_share_box( $longurl, $shorturl, $title = '', $text='', $shortlin
 
         <?php yourls_do_action( 'shareboxes_after', $longurl, $shorturl, $title, $text ); ?>
 
+        </div>
     </div>
 
     <?php
@@ -576,7 +586,7 @@ function yourls_table_edit_row(string $keyword, string $id): string {
 
     if( $url ) {
         $return = <<<RETURN
-<tr id="edit-$id" class="edit-row"><td colspan="5" class="edit-row"><strong>%s</strong>:<input type="text" id="edit-url-$id" name="edit-url-$id" value="$safe_url" class="text" size="70" /><br/><strong>%s</strong>: $www<input type="text" id="edit-keyword-$id" name="edit-keyword-$id" value="$safe_keyword" class="text" size="10" /><br/><strong>%s</strong>: <input type="text" id="edit-title-$id" name="edit-title-$id" value="$safe_title" class="text" size="60" /></td><td colspan="1"><input type="button" id="edit-submit-$id" name="edit-submit-$id" value="%s" title="%s" class="button" onclick="edit_link_save('$id');" />&nbsp;<input type="button" id="edit-close-$id" name="edit-close-$id" value="%s" title="%s" class="button" onclick="edit_link_hide('$id');" /><input type="hidden" id="old_keyword_$id" value="$safe_keyword"/><input type="hidden" id="nonce_$id" value="$nonce"/></td></tr>
+<tr id="edit-$id" class="edit-row"><td colspan="5" class="edit-row"><strong>%s</strong>:<input type="text" id="edit-url-$id" name="edit-url-$id" value="$safe_url" class="text" size="70" /><br/><strong>%s</strong>: $www<input type="text" id="edit-keyword-$id" name="edit-keyword-$id" value="$safe_keyword" class="text" size="10" /><br/><strong>%s</strong>: <input type="text" id="edit-title-$id" name="edit-title-$id" value="$safe_title" class="text" size="60" /></td><td colspan="1"><input type="button" id="edit-submit-$id" name="edit-submit-$id" value="%s" title="%s" class="button primary" onclick="edit_link_save('$id');" />&nbsp;<input type="button" id="edit-close-$id" name="edit-close-$id" value="%s" title="%s" class="button" onclick="edit_link_hide('$id');" /><input type="hidden" id="old_keyword_$id" value="$safe_keyword"/><input type="hidden" id="nonce_$id" value="$nonce"/></td></tr>
 RETURN;
         $return = sprintf( $return, yourls__( 'Long URL' ), yourls__( 'Short URL' ), yourls__( 'Title' ), yourls__( 'Save' ), yourls__( 'Save new values' ), yourls__( 'Cancel' ), yourls__( 'Cancel editing' ) );
     } else {
@@ -720,7 +730,7 @@ function yourls_table_add_row( string $keyword, string $url, string $title, stri
  * @return void
  */
 function yourls_table_head() {
-    $start = '<table id="main_table" class="tblSorter" cellpadding="0" cellspacing="1"><thead><tr>'."\n";
+    $start = '<div class="table-responsive"><table id="main_table" class="tblSorter" cellpadding="0" cellspacing="0"><thead><tr>'."\n";
     echo yourls_apply_filter( 'table_head_start', $start );
 
     $cells = yourls_apply_filter( 'table_head_cells', array(
@@ -763,7 +773,7 @@ function yourls_table_tbody_end() {
  * @return void
  */
 function yourls_table_end() {
-    echo yourls_apply_filter( 'table_end', '</table></main>' );
+    echo yourls_apply_filter( 'table_end', '</table></div></main>' );
 }
 
 
@@ -818,9 +828,9 @@ function yourls_login_screen( string $error_msg = '' ) {
                 <?php
                     yourls_do_action( 'login_form_bottom' );
                 ?>
-                <p style="text-align: right;">
+                <p>
                     <?php yourls_nonce_field('admin_login'); ?>
-                    <input type="submit" id="submit" name="submit" value="<?php yourls_e( 'Login' ); ?>" class="button" />
+                    <input type="submit" id="submit" name="submit" value="<?php yourls_e( 'Login' ); ?>" class="button primary" />
                 </p>
                 <?php
                     yourls_do_action( 'login_form_end' );
@@ -881,33 +891,47 @@ function yourls_html_menu() {
     $admin_links    = yourls_apply_filter( 'admin_links',    $admin_links );
     $admin_sublinks = yourls_apply_filter( 'admin_sublinks', $admin_sublinks );
 
+    $current_context = yourls_get_html_context();
+    $context_to_link = array(
+        'index'    => 'admin',
+        'bookmark' => 'admin',
+        'tools'    => 'tools',
+        'plugins'  => 'plugins',
+        'settings' => 'settings',
+    );
+    $active_link = $context_to_link[$current_context] ?? '';
+
     // Now output menu
     echo '<nav role="navigation"><ul id="admin_menu">'."\n";
     if ( yourls_is_private() && !empty( $logout_link ) )
-        echo '<li id="admin_menu_logout_link">' . $logout_link .'</li>';
+        echo '<li id="admin_menu_logout_link">' . $logout_link ."</li>\n";
 
     foreach( (array)$admin_links as $link => $ar ) {
         if( isset( $ar['url'] ) ) {
-            $anchor = isset( $ar['anchor'] ) ? $ar['anchor'] : $link;
-            $title  = isset( $ar['title'] ) ? 'title="' . $ar['title'] . '"' : '';
-            printf( '<li id="admin_menu_%s_link" class="admin_menu_toplevel"><a href="%s" %s>%s</a>', $link, $ar['url'], $title, $anchor );
+            $anchor       = isset( $ar['anchor'] ) ? $ar['anchor'] : $link;
+            $title        = isset( $ar['title'] ) ? 'title="' . $ar['title'] . '"' : '';
+            $active_class = ( $link === $active_link ) ? ' is-active' : '';
+            printf( '<li id="admin_menu_%s_link" class="admin_menu_toplevel%s"><a href="%s" %s>%s</a>', $link, $active_class, $ar['url'], $title, $anchor );
         }
         // Output submenu if any. TODO: clean up, too many code duplicated here
-        if( isset( $admin_sublinks[$link] ) ) {
+        if( isset( $admin_sublinks[$link] ) && !empty( $admin_sublinks[$link] ) ) {
             echo "<ul>\n";
-            foreach( $admin_sublinks[$link] as $link => $ar ) {
-                if( isset( $ar['url'] ) ) {
-                    $anchor = isset( $ar['anchor'] ) ? $ar['anchor'] : $link;
-                    $title  = isset( $ar['title'] ) ? 'title="' . $ar['title'] . '"' : '';
-                    printf( '<li id="admin_menu_%s_link" class="admin_menu_sublevel admin_menu_sublevel_%s"><a href="%s" %s>%s</a>', $link, $link, $ar['url'], $title, $anchor );
+            foreach( $admin_sublinks[$link] as $sublink => $subar ) {
+                if( isset( $subar['url'] ) ) {
+                    $anchor = isset( $subar['anchor'] ) ? $subar['anchor'] : $sublink;
+                    $title  = isset( $subar['title'] ) ? 'title="' . $subar['title'] . '"' : '';
+                    printf( '<li id="admin_menu_%s_link" class="admin_menu_sublevel admin_menu_sublevel_%s"><a href="%s" %s>%s</a></li>'."\n", $sublink, $sublink, $subar['url'], $title, $anchor );
                 }
             }
             echo "</ul>\n";
         }
+        if( isset( $ar['url'] ) ) {
+            echo "</li>\n";
+        }
     }
 
     if ( isset( $help_link ) )
-        echo '<li id="admin_menu_help_link">' . $help_link .'</li>';
+        echo '<li id="admin_menu_help_link">' . $help_link ."</li>\n";
 
     yourls_do_action( 'admin_menu' );
     echo "</ul></nav>\n";

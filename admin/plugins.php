@@ -63,8 +63,6 @@ yourls_html_menu();
 ?>
 
     <main role="main">
-    <h2><?php yourls_e( 'Plugins' ); ?></h2>
-
     <?php
     $plugins = (array)yourls_get_plugins();
     uasort( $plugins, 'yourls_plugins_sort_callback' );
@@ -74,9 +72,13 @@ yourls_html_menu();
     $count_active = yourls_has_active_plugins();
     ?>
 
-    <p id="plugin_summary"><?php /* //translators: "you have '3 plugins' installed and '1' activated" */ yourls_se( 'You currently have <strong>%1$s</strong> installed, and <strong>%2$s</strong> activated', $plugins_count, $count_active ); ?></p>
+    <div class="dashboard-summary">
+        <h2 style="margin:0;"><?php yourls_e( 'Plugins' ); ?></h2>
+        <p id="plugin_summary"><?php /* //translators: "you have '3 plugins' installed and '1' activated" */ yourls_se( 'You currently have <strong>%1$s</strong> installed, and <strong>%2$s</strong> activated', $plugins_count, $count_active ); ?></p>
+    </div>
 
-    <table id="main_table" class="tblSorter" cellpadding="0" cellspacing="1">
+    <div class="table-responsive">
+    <table id="main_table" class="tblSorter" cellpadding="0" cellspacing="0">
     <thead>
         <tr>
             <th><?php yourls_e( 'Plugin Name' ); ?></th>
@@ -147,6 +149,7 @@ yourls_html_menu();
     ?>
     </tbody>
     </table>
+    </div>
 
     <script type="text/javascript">
     yourls_defaultsort = 0;

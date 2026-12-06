@@ -72,7 +72,7 @@ yourls_html_head( 'install', yourls__( 'Install YOURLS' ) );
 
             // Display install button or link to admin area if applicable
             if( !yourls_is_installed() && !isset($_REQUEST['install']) ) {
-                echo '<p style="text-align: center;"><input type="submit" name="install" value="' . yourls__( 'Install YOURLS') .'" class="button" /></p>';
+                echo '<p style="text-align: center;"><input type="submit" name="install" value="' . yourls__( 'Install YOURLS') .'" class="button primary" /></p>';
             } else {
                 if( count($error) == 0 )
                     echo '<p style="text-align: center;">&raquo; <a href="'.yourls_admin_url().'" title="' . yourls__( 'YOURLS Administration Page') . '">' . yourls__( 'YOURLS Administration Page') . '</a></p>';

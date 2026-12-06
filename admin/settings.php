@@ -37,6 +37,8 @@ if ( isset( $_POST['root_redirect_submit'] ) ) {
     }
 }
 
+$is_active = yourls_is_root_redirect_enabled() && yourls_get_root_redirect_url() !== '';
+
 yourls_html_head( 'settings', yourls__( 'Settings' ) );
 yourls_html_logo();
 yourls_html_menu();
@@ -44,40 +46,47 @@ yourls_html_menu();
 
     <main role="main" class="sub_wrap">
 
-        <h2><?php yourls_e( 'Root Domain Redirect' ); ?></h2>
+        <section class="admin-card">
+            <div class="admin-card-header">
+                <h2><?php yourls_e( 'Root Domain Redirect' ); ?></h2>
+                <span class="status-badge <?php echo $is_active ? 'is-enabled' : 'is-disabled'; ?>">
+                    <?php echo $is_active ? yourls__( 'Enabled' ) : yourls__( 'Disabled' ); ?>
+                </span>
+            </div>
 
-        <p><?php yourls_se( 'When enabled, visiting the root URL (<code>%s</code>) or a nonexistent short URL will automatically redirect to the target URL below instead of returning HTTP 403 Forbidden.', yourls_esc_html( yourls_get_yourls_site() ) ); ?></p>
+            <p><?php yourls_se( 'When enabled, visiting the root URL (<code>%s</code>) or a nonexistent short URL will automatically redirect to the target URL below instead of returning HTTP 403 Forbidden.', yourls_esc_html( yourls_get_yourls_site() ) ); ?></p>
+            <p><?php yourls_e( 'When disabled, YOURLS performs its default behavior.' ); ?></p>
 
-        <p><?php yourls_e( 'When disabled, YOURLS performs its default behavior.' ); ?></p>
+            <form method="post" action="" class="settings-form">
+                <?php yourls_nonce_field( 'root_redirect_settings' ); ?>
+                <input type="hidden" name="root_redirect_submit" value="1" />
 
-        <form method="post" action="">
-            <?php yourls_nonce_field( 'root_redirect_settings' ); ?>
-            <input type="hidden" name="root_redirect_submit" value="1" />
+                <div class="setting-row">
+                    <label for="root_redirect_enabled" class="toggle-control">
+                        <input type="checkbox" id="root_redirect_enabled" name="root_redirect_enabled" value="1" <?php if ( $enabled ) { echo 'checked="checked"'; } ?> />
+                        <strong><?php yourls_e( 'Enable root domain redirect' ); ?></strong>
+                    </label>
+                </div>
 
-            <p>
-                <label for="root_redirect_enabled">
-                    <input type="checkbox" id="root_redirect_enabled" name="root_redirect_enabled" value="1" <?php if ( $enabled ) { echo 'checked="checked"'; } ?> />
-                    <strong><?php yourls_e( 'Enable root domain redirect' ); ?></strong>
-                </label>
-            </p>
+                <div class="setting-row">
+                    <label for="root_redirect_url" class="setting-label"><?php yourls_e( 'Target URL' ); ?></label>
+                    <input type="text" id="root_redirect_url" name="root_redirect_url" value="<?php echo yourls_esc_attr( $url ); ?>" class="text" size="60" placeholder="https://example.org" />
+                    <p class="setting-help"><?php yourls_e( 'Enter a full HTTP/HTTPS URL or bare domain (e.g. example.org).' ); ?></p>
+                </div>
 
-            <p>
-                <label for="root_redirect_url"><strong><?php yourls_e( 'Target URL' ); ?></strong></label><br />
-                <input type="text" id="root_redirect_url" name="root_redirect_url" value="<?php echo yourls_esc_attr( $url ); ?>" class="text" size="60" placeholder="https://example.org" />
-            </p>
+                <div class="setting-row">
+                    <label for="root_redirect_code" class="setting-label"><?php yourls_e( 'Redirect HTTP status code' ); ?></label>
+                    <select id="root_redirect_code" name="root_redirect_code">
+                        <option value="302" <?php if ( $code === 302 ) { echo 'selected="selected"'; } ?>><?php yourls_e( '302 Found (Temporary, recommended)' ); ?></option>
+                        <option value="301" <?php if ( $code === 301 ) { echo 'selected="selected"'; } ?>><?php yourls_e( '301 Moved Permanently' ); ?></option>
+                    </select>
+                </div>
 
-            <p>
-                <label for="root_redirect_code"><strong><?php yourls_e( 'Redirect HTTP status code' ); ?></strong></label><br />
-                <select id="root_redirect_code" name="root_redirect_code">
-                    <option value="302" <?php if ( $code === 302 ) { echo 'selected="selected"'; } ?>><?php yourls_e( '302 Found (Temporary, recommended)' ); ?></option>
-                    <option value="301" <?php if ( $code === 301 ) { echo 'selected="selected"'; } ?>><?php yourls_e( '301 Moved Permanently' ); ?></option>
-                </select>
-            </p>
-
-            <p>
-                <input type="submit" value="<?php echo yourls_esc_attr__( 'Save Settings' ); ?>" class="button primary" />
-            </p>
-        </form>
+                <div class="settings-actions">
+                    <input type="submit" value="<?php echo yourls_esc_attr__( 'Save Settings' ); ?>" class="button primary" />
+                </div>
+            </form>
+        </section>
 
         <?php yourls_do_action( 'admin_settings_page_after' ); ?>
 

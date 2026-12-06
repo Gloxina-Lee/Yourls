@@ -8,6 +8,8 @@ yourls_html_head( 'upgrade', yourls__( 'Upgrade YOURLS' ) );
 yourls_html_logo();
 yourls_html_menu();
 ?>
+<main role="main" class="sub_wrap">
+    <section class="admin-card">
         <h2><?php yourls_e( 'Upgrade YOURLS' ); ?></h2>
 <?php
 
@@ -79,5 +81,8 @@ if ( !yourls_upgrade_is_needed() ) {
 }
 
 ?>
+
+    </section>
+</main>
 
 <?php yourls_html_footer(); ?>

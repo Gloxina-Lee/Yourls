@@ -10,6 +10,7 @@ yourls_html_menu();
 
     <main role="main" class="sub_wrap">
 
+    <section class="admin-card">
     <h2><?php yourls_e( 'Bookmarklets' ); ?></h2>
 
         <p><?php yourls_e( 'YOURLS comes with handy <span>bookmarklets</span> for easier link shortening and sharing.' ); ?></p>
@@ -38,7 +39,8 @@ yourls_html_menu();
 
         <p><?php yourls_e( 'Click and drag links to your toolbar (or right-click and bookmark it)' ); ?></p>
 
-        <table class="tblSorter" cellpadding="0" cellspacing="1">
+        <div class="table-responsive">
+        <table class="tblSorter" cellpadding="0" cellspacing="0">
             <thead>
             <tr>
                 <td>&nbsp;</td>
@@ -180,6 +182,7 @@ CUSTOM_POPUP;
             </tr>
             </tbody>
         </table>
+        </div>
 
 
         <h3><?php yourls_e( 'Social Bookmarklets' ); ?></h3>
@@ -281,7 +284,9 @@ TUMBLR;
         <?php yourls_do_action( 'social_bookmarklet_buttons_after' ); ?>
 
         </p>
+    </section>
 
+    <section class="admin-card">
     <h2><?php yourls_e( 'Prefix-n-Shorten' ); ?></h2>
 
         <p><?php yourls_se( "When viewing a page, you can also prefix its full URL: just head to your browser's address bar, add \"<span>%s</span>\" to the beginning of the current URL (right before its 'http://' part) and hit enter.", preg_replace('@https?://@', '', yourls_get_yourls_site()) . '/' ); ?></p>
@@ -294,7 +299,9 @@ TUMBLR;
 
 
     <?php if( yourls_is_private() ) { ?>
+    </section>
 
+    <section class="admin-card">
     <h2><?php yourls_e( 'Secure passwordless API call' ); ?></h2>
 
         <p><?php
@@ -333,8 +340,9 @@ $signature = hash('sha256', $timestamp . '<?php echo yourls_auth_signature(); ?>
     <p><?php yourls_se( 'See the <a href="%s">Passwordless API</a> page on the wiki.', 'https://yourls.org/passwordlessapi' ); ?>
     <?php yourls_se( 'See the <a href="%s">API documentation</a> for more', yourls_get_yourls_site() . '/readme.html#API' ); ?></p>
 
-    </main>
-
     <?php } // end is private ?>
+    </section>
+
+    </main>
 
 <?php yourls_html_footer(); ?>

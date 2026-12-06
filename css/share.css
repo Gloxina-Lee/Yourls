@@ -1,64 +1,144 @@
-#shareboxes, #tweet {
-	overflow:hidden;
+/* ==========================================================================
+   Quick Share Panel
+   ========================================================================== */
+
+#shareboxes {
+	margin: 0 0 18px;
+	overflow: visible;
 }
 
-#shareboxes{
-	margin-top:15px;
+.shareboxes-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+	gap: 16px;
 }
 
 div.share {
-	-moz-border-radius:5px;
-	-webkit-border-radius:5px;
-	border-radius:5px;
-	border:2px solid #88c0eb;
-	background:#fff;
-	margin-right:1em;
-	padding:0 1em;
-	float:left;
-	height:140px;
+	float: none;
+	width: auto;
+	height: auto;
+	margin: 0;
+	padding: 16px 18px;
+	border-radius: var(--y-radius-md, 10px);
+	border: 1px solid var(--y-border, #e2e8f0);
+	background: var(--y-surface, #ffffff);
+	box-shadow: var(--y-shadow-sm, 0 1px 3px rgba(15, 23, 42, 0.08));
 }
-#origlink{
-	display:inline-block;
-	white-space:pre;
-	width:183px;
-	overflow:hidden;
-	vertical-align:-2px;
+
+div.share h2 {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--y-text, #0f172a);
+	margin: 0 0 10px;
 }
-#copybox {
-	width:250px;
-}
+
+#copybox,
 #sharebox {
-	width:500px;
+	width: auto;
 }
+
+#copylink {
+	width: 100%;
+	cursor: pointer;
+	font-family: var(--y-font-mono, monospace);
+	font-size: 13.5px;
+	font-weight: 600;
+	color: var(--y-primary-hover, #0369a1);
+	background: var(--y-surface-subtle, #f8fafc) url("../images/copy.svg") calc(100% - 10px) center no-repeat;
+	padding-right: 36px;
+}
+
+#copylink:hover,
+#copylink.hover {
+	background-color: var(--y-primary-soft, #e0f2fe);
+	border-color: var(--y-primary, #0284c7);
+}
+
+#copybox small {
+	color: var(--y-text-muted, #64748b);
+	font-size: 12.5px;
+}
+
+#origlink {
+	display: inline-block;
+	max-width: 100%;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	vertical-align: bottom;
+}
+
+#tweet {
+	position: relative;
+	overflow: visible;
+	margin-bottom: 10px;
+}
+
 #tweet_body {
-	float:left;
-	width:450px;
-	height:4em;
-	font-size:12px;
+	float: none;
+	width: 100%;
+	min-height: 68px;
+	font-size: 13px;
+	resize: vertical;
 }
+
 #charcount {
-	padding-left:5px;
-	color:#88c0eb;
+	position: absolute;
+	right: 10px;
+	bottom: 8px;
+	padding: 1px 7px;
+	border-radius: 9999px;
+	background: var(--y-surface-subtle, #f8fafc);
+	border: 1px solid var(--y-border, #e2e8f0);
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--y-text-muted, #64748b);
 }
+
 #charcount.negative {
-	color:red;
+	color: var(--y-danger, #dc2626);
+	background: var(--y-danger-bg, #fef2f2);
+	border-color: var(--y-danger-border, #fecaca);
 }
+
+#share_links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	font-size: 12.5px;
+	color: var(--y-text-muted, #64748b);
+}
+
 #share_links a {
-	padding:0 12px 0 18px;
-	font-weight:bold
+	display: inline-flex;
+	align-items: center;
+	padding: 5px 12px 5px 28px;
+	border-radius: var(--y-radius-pill, 9999px);
+	border: 1px solid var(--y-border, #e2e8f0);
+	background-color: var(--y-surface-subtle, #f8fafc);
+	color: var(--y-text-secondary, #334155);
+	font-weight: 600;
+	font-size: 12.5px;
+	text-decoration: none;
 }
+
 #share_links a:hover {
-	background-position:2px center;
-}
-#share_tw {background:transparent url(../images/twitter.svg) left center no-repeat;}
-#share_fb {background:transparent url(../images/facebook.svg) left center no-repeat;}
-
-#copylink{
-	cursor:pointer;
-	background:transparent url(../images/copy.svg) 130% center no-repeat;
+	background-color: var(--y-primary-soft, #e0f2fe);
+	border-color: #7dd3fc;
+	color: var(--y-primary-hover, #0369a1);
+	text-decoration: none;
 }
 
-#copylink:hover, #copylink.hover {
-	background-position:100% 50%;
+#share_tw {
+	background-image: url("../images/twitter.svg");
+	background-repeat: no-repeat;
+	background-position: 8px center;
 }
 
+#share_fb {
+	background-image: url("../images/facebook.svg");
+	background-repeat: no-repeat;
+	background-position: 8px center;
+}

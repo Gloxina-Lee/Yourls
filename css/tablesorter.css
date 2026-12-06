@@ -1,113 +1,278 @@
-/* jQuery Table Sorter */
+/* ==========================================================================
+   Modern Data Table & Filter Footer (jQuery Table Sorter)
+   ========================================================================== */
+
+.table-responsive {
+	width: 100%;
+	overflow-x: auto;
+	margin-bottom: 18px;
+	border: 1px solid var(--y-border, #e2e8f0);
+	border-radius: var(--y-radius-md, 10px);
+	background: var(--y-surface, #ffffff);
+	box-shadow: var(--y-shadow-sm, 0 1px 3px rgba(15, 23, 42, 0.08));
+}
+
 table.tblSorter {
-	font-family:Verdana, Arial;
-	background-color: #CDCDCD;
-	margin:10px 0px 0px;
-	font-size: 8pt;
+	font-family: var(--y-font-sans, sans-serif);
+	background-color: var(--y-surface, #ffffff);
+	border-collapse: collapse;
+	border-spacing: 0;
+	margin: 0;
+	font-size: 13.5px;
 	width: 100%;
 	text-align: left;
 }
-table.tblSorter thead tr th, table.tblSorter tfoot tr th, table.tblSorter th.header {
-	background-color: #C7E7FF;
-	border: 1px solid #FFF;
-	font-size: 8pt;
-	padding: 4px;
+
+/* Fallback border when table is not wrapped in .table-responsive */
+table.tblSorter:not(.table-responsive table) {
+	border: 1px solid var(--y-border, #e2e8f0);
+	border-radius: var(--y-radius-md, 10px);
+	overflow: hidden;
+	margin-top: 12px;
 }
-table.tblSorter tfoot tr th {
-	background-color: #E3F3FF;
+
+table.tblSorter thead tr th,
+table.tblSorter th.header {
+	background-color: var(--y-surface-subtle, #f8fafc);
+	border: 0;
+	border-bottom: 1px solid var(--y-border, #e2e8f0);
+	color: var(--y-text-muted, #64748b);
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	padding: 12px 14px;
+	white-space: nowrap;
 }
+
 table.tblSorter thead tr .tablesorter-header {
 	background-image: url('../images/bg.svg');
 	background-repeat: no-repeat;
-	background-position: center right;
+	background-position: right 10px center;
 	cursor: pointer;
-	padding-right:10px;
+	padding-right: 26px;
+	transition: background-color 150ms ease, color 150ms ease;
 }
+
+table.tblSorter thead tr .tablesorter-header:hover {
+	background-color: #f1f5f9;
+	color: var(--y-text, #0f172a);
+}
+
 table.tblSorter thead tr .sorter-false {
 	background-image: none;
-	cursor:default;
+	cursor: default;
 }
-table.tblSorter tbody td {
-	color: #3D3D3D;
-	padding: 4px;
-	background-color: #FFF;
-	vertical-align: top;
-}
-table.tblSorter tbody td.ip {
-    max-width: 9em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-table.tblSorter tbody tr.normal-row td {
-	background: #F1F9FF;
-}
-table.tblSorter tbody tr.alt-row td {
 
-}
-table.tblSorter tbody tr.normal-row:hover td  {
-	background-color:#F1FFF6;
-}
-table.tblSorter tbody tr.alt-row:hover td  {
-	background-color:#F1FFF6;
-}
 table.tblSorter thead tr .tablesorter-headerDesc {
 	background-image: url('../images/desc.svg');
 	background-repeat: no-repeat;
-	background-position: center right;
+	background-position: right 10px center;
 }
+
 table.tblSorter thead tr .tablesorter-headerAsc {
 	background-image: url('../images/asc.svg');
 	background-repeat: no-repeat;
-	background-position: center right;
+	background-position: right 10px center;
 }
-table.tblSorter thead tr .tablesorter-headerAsc, table.tblSorter thead tr .tablesorter-headerDesc {
-	background-color: #91C7F2;
+
+table.tblSorter thead tr .tablesorter-headerAsc,
+table.tblSorter thead tr .tablesorter-headerDesc {
+	background-color: var(--y-primary-soft, #e0f2fe);
+	color: var(--y-primary-hover, #0369a1);
 }
-table.tblSorter thead  tr th span {
-    margin-right:10px;
+
+table.tblSorter thead tr th span {
+	margin-right: 6px;
 }
+
+table.tblSorter tbody td {
+	color: var(--y-text-secondary, #334155);
+	padding: 12px 14px;
+	background-color: var(--y-surface, #ffffff);
+	border-bottom: 1px solid var(--y-border, #e2e8f0);
+	vertical-align: middle;
+	transition: background-color 120ms ease;
+}
+
+table.tblSorter tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+table.tblSorter tbody td.ip {
+	max-width: 10em;
+	font-family: var(--y-font-mono, monospace);
+	font-size: 12px;
+	color: var(--y-text-muted, #64748b);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+table.tblSorter tbody tr.normal-row td {
+	background: var(--y-surface, #ffffff);
+}
+
+table.tblSorter tbody tr.alt-row td {
+	background: #fafcff;
+}
+
+table.tblSorter tbody tr.normal-row:hover td,
+table.tblSorter tbody tr.alt-row:hover td,
+table.tblSorter tbody tr:hover td {
+	background-color: #f0f9ff;
+}
+
+/* Table Footer: Filters & Pagination */
 table.tblSorter tfoot tr {
-	background-color: #BCD9E8;
+	background-color: var(--y-surface-subtle, #f8fafc);
 }
-#filter_form{
-	float:left;
-	text-align:left;
-	max-width:69%;
+
+table.tblSorter tfoot tr th {
+	background-color: var(--y-surface-subtle, #f8fafc);
+	border: 0;
+	border-top: 1px solid var(--y-border, #e2e8f0);
+	padding: 16px 18px;
+	font-weight: 400;
+	text-transform: none;
+	letter-spacing: normal;
+	color: var(--y-text-secondary, #334155);
 }
-#filter_buttons{
-	float:right;
+
+#main_table tfoot th,
+#main_table tfoot th div {
+	font-size: 13px;
 }
-#pagination{
-	text-align:right;
-	float:right;
-	width:30%;
+
+#filter_form {
+	float: left;
+	text-align: left;
+	width: 100%;
+	max-width: 72%;
 }
-.navigation .nav_total{
-	display:block;
-	margin-bottom:10px;
+
+#filter_options {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
 }
-.navigation .nav_link a, .navigation .nav_current {
-	border:1px solid #CDCDCD;
-	margin:0px 2px;
-	padding:2px 1px;
-	background:#fff;
-	text-align:center;
-	min-width:15px;
-	display:inline-block;
+
+#filter_options br {
+	display: none;
 }
+
+#filter_options .filter-group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+#filter_options input.text,
+#filter_options select {
+	padding: 5px 9px;
+	font-size: 12.5px;
+}
+
+#filter_buttons {
+	float: none;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 4px;
+}
+
+#filter_buttons input.button {
+	padding: 6px 14px;
+	font-size: 12.5px;
+}
+
+#pagination {
+	text-align: right;
+	float: right;
+	width: 26%;
+}
+
+.navigation {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px;
+}
+
+.navigation .nav_total {
+	display: block;
+	width: 100%;
+	margin-bottom: 8px;
+	font-size: 12.5px;
+	color: var(--y-text-muted, #64748b);
+	font-weight: 500;
+}
+
+.navigation .nav_link a,
 .navigation .nav_current {
-	border:0px;
-	background:none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 30px;
+	height: 30px;
+	padding: 0 8px;
+	margin: 0;
+	border: 1px solid var(--y-border, #e2e8f0);
+	border-radius: var(--y-radius-sm, 6px);
+	background: var(--y-surface, #ffffff);
+	color: var(--y-text-secondary, #334155);
+	font-size: 12.5px;
+	font-weight: 500;
+	text-align: center;
+	text-decoration: none;
+	transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
-.navigation .nav_first a, .navigation .nav_last a {
-	padding:2px 2px;
+
+.navigation .nav_current {
+	border-color: var(--y-primary, #0284c7);
+	background: var(--y-primary, #0284c7);
+	color: #ffffff;
+	font-weight: 600;
 }
-.navigation .nav_prev:before, .navigation .nav_next:after {
-	content:"...";
+
+.navigation .nav_first a,
+.navigation .nav_last a {
+	padding: 0 10px;
 }
+
+.navigation .nav_prev:before,
+.navigation .nav_next:after {
+	content: "...";
+	color: var(--y-text-muted, #64748b);
+	padding: 0 4px;
+}
+
 .navigation .nav_link a:hover {
-	border:1px solid #BCD9E8;
-	background:#BCD9E8;
-	text-decoration:none;
+	border-color: var(--y-primary, #0284c7);
+	background: var(--y-primary-soft, #e0f2fe);
+	color: var(--y-primary-hover, #0369a1);
+	text-decoration: none;
+}
+
+@media (max-width: 900px) {
+	#filter_form,
+	#pagination {
+		float: none;
+		width: 100%;
+		max-width: 100%;
+		text-align: left;
+	}
+
+	#pagination {
+		margin-top: 14px;
+		padding-top: 14px;
+		border-top: 1px solid var(--y-border, #e2e8f0);
+	}
+
+	.navigation {
+		justify-content: flex-start;
+	}
 }
