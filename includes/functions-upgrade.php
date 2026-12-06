@@ -31,6 +31,15 @@ function yourls_upgrade($step, $oldver, $newver, $oldsql, $newsql ) {
 
     yourls_maintenance_mode(true);
 
+    // SQLite installs start at current schema version; skip legacy MySQL-only ALTER TABLE steps
+    if ( yourls_db_is_sqlite() ) {
+        if ( $step === 3 ) {
+            yourls_upgrade_to_latest_version();
+        }
+        yourls_maintenance_mode(false);
+        return;
+    }
+
     // special case for 1.3: the upgrade is a multi step procedure
     if( $oldsql == 100 ) {
         yourls_upgrade_to_14( $step );

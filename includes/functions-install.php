@@ -7,11 +7,14 @@
  * @return bool
  */
 function yourls_check_PDO() {
+    if ( yourls_db_is_sqlite() ) {
+        return extension_loaded('pdo') && extension_loaded('pdo_sqlite');
+    }
     return extension_loaded('pdo');
 }
 
 /**
- * Check if server has MySQL 5.5+
+ * Check if server has MySQL 5.5+ (or SQLite 3.25+ when using SQLite)
  *
  * In the unlikely event that someone is running MariaDB older than 10, install will probably fail,
  * but there is no reliable way to check for MariaDB version
@@ -19,7 +22,8 @@ function yourls_check_PDO() {
  * @return bool
  */
 function yourls_check_database_version(): bool {
-    return ( version_compare( '5.5', yourls_get_database_version() ) <= 0 );
+    $min_version = yourls_db_is_sqlite() ? '3.25' : '5.5';
+    return ( version_compare( $min_version, yourls_get_database_version() ) <= 0 );
 }
 
 /**
@@ -213,42 +217,86 @@ function yourls_create_sql_tables(): array {
     $success_msg = array();
 
     // Create Table Query
-    $create_tables = array();
-    $create_tables[YOURLS_DB_TABLE_URL] =
-        'CREATE TABLE IF NOT EXISTS `'.YOURLS_DB_TABLE_URL.'` ('.
-         '`keyword` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT \'\','.
-         '`url` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,'.
-         '`title` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,'.
-         '`timestamp` timestamp NOT NULL DEFAULT current_timestamp(),'.
-         '`ip` varchar(41) COLLATE utf8mb4_unicode_ci NOT NULL,'.
-         '`clicks` int(10) unsigned NOT NULL,'.
-         'PRIMARY KEY (`keyword`),'.
-         'KEY `ip` (`ip`),'.
-         'KEY `timestamp` (`timestamp`),'.
-         'KEY `url_idx` (`url`(30))'.
-        ') DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;';
+    $create_tables  = array();
+    $create_indexes = array();
 
-    $create_tables[YOURLS_DB_TABLE_OPTIONS] =
-        'CREATE TABLE IF NOT EXISTS `'.YOURLS_DB_TABLE_OPTIONS.'` ('.
-        '`option_id` bigint(20) unsigned NOT NULL auto_increment,'.
-        '`option_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL default \'\','.
-        '`option_value` longtext COLLATE utf8mb4_unicode_ci NOT NULL,'.
-        'PRIMARY KEY  (`option_id`,`option_name`),'.
-        'KEY `option_name` (`option_name`)'.
-        ') AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;';
+    if ( yourls_db_is_sqlite() ) {
+        $url_table     = YOURLS_DB_TABLE_URL;
+        $options_table = YOURLS_DB_TABLE_OPTIONS;
+        $log_table     = YOURLS_DB_TABLE_LOG;
 
-    $create_tables[YOURLS_DB_TABLE_LOG] =
-        'CREATE TABLE IF NOT EXISTS `'.YOURLS_DB_TABLE_LOG.'` ('.
-        '`click_id` int(11) NOT NULL auto_increment,'.
-        '`click_time` datetime NOT NULL,'.
-        '`shorturl` varchar(100) BINARY NOT NULL,'.
-        '`referrer` varchar(200) NOT NULL,'.
-        '`user_agent` varchar(255) NOT NULL,'.
-        '`ip_address` varchar(41) NOT NULL,'.
-        '`country_code` char(2) NOT NULL,'.
-        'PRIMARY KEY  (`click_id`),'.
-        'KEY `shorturl` (`shorturl`)'.
-        ') AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;';
+        $create_tables[$url_table] =
+            "CREATE TABLE IF NOT EXISTS `$url_table` (" .
+            "`keyword` TEXT NOT NULL DEFAULT '' COLLATE BINARY PRIMARY KEY," .
+            "`url` TEXT NOT NULL COLLATE BINARY," .
+            "`title` TEXT DEFAULT NULL COLLATE NOCASE," .
+            "`timestamp` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP," .
+            "`ip` TEXT NOT NULL DEFAULT ''," .
+            "`clicks` INTEGER NOT NULL DEFAULT 0" .
+            ');';
+
+        $create_tables[$options_table] =
+            "CREATE TABLE IF NOT EXISTS `$options_table` (" .
+            "`option_id` INTEGER PRIMARY KEY AUTOINCREMENT," .
+            "`option_name` TEXT NOT NULL DEFAULT '' UNIQUE," .
+            "`option_value` TEXT NOT NULL DEFAULT ''" .
+            ');';
+
+        $create_tables[$log_table] =
+            "CREATE TABLE IF NOT EXISTS `$log_table` (" .
+            "`click_id` INTEGER PRIMARY KEY AUTOINCREMENT," .
+            "`click_time` DATETIME NOT NULL," .
+            "`shorturl` TEXT NOT NULL COLLATE BINARY," .
+            "`referrer` TEXT NOT NULL DEFAULT ''," .
+            "`user_agent` TEXT NOT NULL DEFAULT ''," .
+            "`ip_address` TEXT NOT NULL DEFAULT ''," .
+            "`country_code` TEXT NOT NULL DEFAULT ''" .
+            ');';
+
+        $create_indexes = [
+            "CREATE INDEX IF NOT EXISTS `{$url_table}_ip_idx` ON `$url_table` (`ip`);",
+            "CREATE INDEX IF NOT EXISTS `{$url_table}_timestamp_idx` ON `$url_table` (`timestamp`);",
+            "CREATE INDEX IF NOT EXISTS `{$url_table}_url_idx` ON `$url_table` (`url`);",
+            "CREATE INDEX IF NOT EXISTS `{$log_table}_shorturl_idx` ON `$log_table` (`shorturl`);",
+            "CREATE INDEX IF NOT EXISTS `{$log_table}_click_time_idx` ON `$log_table` (`click_time`);",
+        ];
+    } else {
+        $create_tables[YOURLS_DB_TABLE_URL] =
+            'CREATE TABLE IF NOT EXISTS `'.YOURLS_DB_TABLE_URL.'` ('.
+             '`keyword` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT \'\','.
+             '`url` text CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,'.
+             '`title` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,'.
+             '`timestamp` timestamp NOT NULL DEFAULT current_timestamp(),'.
+             '`ip` varchar(41) COLLATE utf8mb4_unicode_ci NOT NULL,'.
+             '`clicks` int(10) unsigned NOT NULL,'.
+             'PRIMARY KEY (`keyword`),'.
+             'KEY `ip` (`ip`),'.
+             'KEY `timestamp` (`timestamp`),'.
+             'KEY `url_idx` (`url`(30))'.
+            ') DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;';
+
+        $create_tables[YOURLS_DB_TABLE_OPTIONS] =
+            'CREATE TABLE IF NOT EXISTS `'.YOURLS_DB_TABLE_OPTIONS.'` ('.
+            '`option_id` bigint(20) unsigned NOT NULL auto_increment,'.
+            '`option_name` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL default \'\','.
+            '`option_value` longtext COLLATE utf8mb4_unicode_ci NOT NULL,'.
+            'PRIMARY KEY  (`option_id`,`option_name`),'.
+            'KEY `option_name` (`option_name`)'.
+            ') AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;';
+
+        $create_tables[YOURLS_DB_TABLE_LOG] =
+            'CREATE TABLE IF NOT EXISTS `'.YOURLS_DB_TABLE_LOG.'` ('.
+            '`click_id` int(11) NOT NULL auto_increment,'.
+            '`click_time` datetime NOT NULL,'.
+            '`shorturl` varchar(100) BINARY NOT NULL,'.
+            '`referrer` varchar(200) NOT NULL,'.
+            '`user_agent` varchar(255) NOT NULL,'.
+            '`ip_address` varchar(41) NOT NULL,'.
+            '`country_code` char(2) NOT NULL,'.
+            'PRIMARY KEY  (`click_id`),'.
+            'KEY `shorturl` (`shorturl`)'.
+            ') AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;';
+    }
 
 
     $create_table_count = 0;
@@ -260,13 +308,18 @@ function yourls_create_sql_tables(): array {
     // Create tables
     foreach ( $create_tables as $table_name => $table_query ) {
         $ydb->perform( $table_query );
-        $create_success = $ydb->fetchAffected( "SHOW TABLES LIKE '$table_name'" );
+        $create_success = yourls_db_table_exists( $table_name, $ydb );
         if( $create_success ) {
             $create_table_count++;
             $success_msg[] = yourls_s( "Table '%s' created.", $table_name );
         } else {
             $error_msg[] = yourls_s( "Error creating table '%s'.", $table_name );
         }
+    }
+
+    // Create additional indexes (SQLite)
+    foreach ( $create_indexes as $index_query ) {
+        $ydb->perform( $index_query );
     }
 
     // Initializes the option table

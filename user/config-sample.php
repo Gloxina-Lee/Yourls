@@ -7,8 +7,17 @@
  */
 
 /*
- ** MySQL settings - You can get this info from your web host
+ ** Database settings
+ **
+ ** Option 1 (Default): MySQL / MariaDB
+ ** Option 2 (Lightweight): SQLite — uncomment the two lines below and remove/comment the MySQL lines above them:
+ **   define( 'YOURLS_DB_DRIVER', 'sqlite' );
+ **   define( 'YOURLS_DB_SQLITE_PATH', '/path/to/yourls.sqlite' ); // Optional; defaults to user/yourls.sqlite (store outside web root in production)
  */
+
+/** Database driver: 'mysql' (default) or 'sqlite' */
+// define( 'YOURLS_DB_DRIVER', 'sqlite' );
+// define( 'YOURLS_DB_SQLITE_PATH', '/var/lib/yourls/yourls.sqlite' );
 
 /** MySQL database username */
 define( 'YOURLS_DB_USER', 'your db user name' );

@@ -108,14 +108,25 @@ if( yourls_do_log_redirect() ) {
 
 
     // *** Dates : array of $dates[$year][$month][$day] = number of clicks ***
-    $sql = "SELECT
-        DATE_FORMAT(`click_time`, '%Y') AS `year`,
-        DATE_FORMAT(`click_time`, '%m') AS `month`,
-        DATE_FORMAT(`click_time`, '%d') AS `day`,
-        COUNT(*) AS `count`
-    FROM `$table`
-    WHERE `shorturl` $keyword_range
-    GROUP BY `year`, `month`, `day`;";
+    if ( yourls_db_is_sqlite() ) {
+        $sql = "SELECT
+            strftime('%Y', `click_time`) AS `year`,
+            strftime('%m', `click_time`) AS `month`,
+            strftime('%d', `click_time`) AS `day`,
+            COUNT(*) AS `count`
+        FROM `$table`
+        WHERE `shorturl` $keyword_range
+        GROUP BY `year`, `month`, `day`;";
+    } else {
+        $sql = "SELECT
+            DATE_FORMAT(`click_time`, '%Y') AS `year`,
+            DATE_FORMAT(`click_time`, '%m') AS `month`,
+            DATE_FORMAT(`click_time`, '%d') AS `day`,
+            COUNT(*) AS `count`
+        FROM `$table`
+        WHERE `shorturl` $keyword_range
+        GROUP BY `year`, `month`, `day`;";
+    }
     $sql = yourls_apply_filter('stat_query_dates', $sql);
     $rows = $ydb->fetchObjects($sql, $keyword_binds);
 
@@ -153,12 +164,23 @@ if( yourls_do_log_redirect() ) {
     $offset = yourls_get_time_offset();
 
     // *** Last 24 hours : array of $last_24h[ $hour ] = number of click ***
-    $sql = "SELECT
-        DATE_FORMAT(DATE_ADD(`click_time`, INTERVAL " . $offset . " HOUR), '%H %p') AS `time`,
-        COUNT(*) AS `count`
-    FROM `$table`
-    WHERE `shorturl` $keyword_range AND DATE_ADD(`click_time`, INTERVAL " . $offset . " HOUR) > (DATE_ADD(CURRENT_TIMESTAMP, INTERVAL " . $offset . " HOUR) - INTERVAL 1 DAY)
-    GROUP BY `time`;";
+    if ( yourls_db_is_sqlite() ) {
+        $offset_mod = sprintf( '%+d hours', (int) $offset );
+        $sql = "SELECT
+            strftime('%H', datetime(`click_time`, '$offset_mod')) || ' ' ||
+            CASE WHEN CAST(strftime('%H', datetime(`click_time`, '$offset_mod')) AS INTEGER) < 12 THEN 'AM' ELSE 'PM' END AS `time`,
+            COUNT(*) AS `count`
+        FROM `$table`
+        WHERE `shorturl` $keyword_range AND datetime(`click_time`, '$offset_mod') > datetime('now', '$offset_mod', '-1 day')
+        GROUP BY `time`;";
+    } else {
+        $sql = "SELECT
+            DATE_FORMAT(DATE_ADD(`click_time`, INTERVAL " . $offset . " HOUR), '%H %p') AS `time`,
+            COUNT(*) AS `count`
+        FROM `$table`
+        WHERE `shorturl` $keyword_range AND DATE_ADD(`click_time`, INTERVAL " . $offset . " HOUR) > (DATE_ADD(CURRENT_TIMESTAMP, INTERVAL " . $offset . " HOUR) - INTERVAL 1 DAY)
+        GROUP BY `time`;";
+    }
     $sql = yourls_apply_filter('stat_query_last24h', $sql);
     $rows = $ydb->fetchObjects($sql, $keyword_binds);
 

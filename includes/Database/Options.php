@@ -52,9 +52,8 @@ class Options {
 
             // We could not fetch value from the table. Let's check if the option table exists
             try {
-                $check = $this->ydb->fetchAffected(sprintf("SHOW TABLES LIKE '%s'", $table));
                 // Table doesn't exist
-                if ($check ==0) {
+                if ( !yourls_db_table_exists( $table, $this->ydb ) ) {
                     return false;
                 }
 

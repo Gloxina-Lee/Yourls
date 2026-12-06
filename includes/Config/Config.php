@@ -21,13 +21,21 @@ class Config {
     protected string $config;
 
     /**
-     * Constants that must be defined in config.php
+     * Constants that must be defined in config.php (MySQL / default)
      */
     protected const MANDATORY_CONSTANTS = [
         'YOURLS_DB_USER',
         'YOURLS_DB_PASS',
         'YOURLS_DB_NAME',
         'YOURLS_DB_HOST',
+        'YOURLS_DB_PREFIX',
+        'YOURLS_SITE',
+    ];
+
+    /**
+     * Constants that must be defined in config.php when using SQLite
+     */
+    protected const SQLITE_MANDATORY_CONSTANTS = [
         'YOURLS_DB_PREFIX',
         'YOURLS_SITE',
     ];
@@ -154,7 +162,8 @@ class Config {
      */
     public function define_core_constants(): void {
         // Check minimal config job has been properly done
-        $this->check_mandatory_constants();
+        $is_sqlite = defined('YOURLS_DB_DRIVER') && strtolower(trim((string) YOURLS_DB_DRIVER)) === 'sqlite';
+        $this->check_mandatory_constants($is_sqlite ? self::SQLITE_MANDATORY_CONSTANTS : self::MANDATORY_CONSTANTS);
         $this->check_cookie_key(defined('YOURLS_COOKIEKEY') ? YOURLS_COOKIEKEY : null);
 
         /**
@@ -177,6 +186,10 @@ class Config {
         // physical path of user directory
         if (!defined( 'YOURLS_USERDIR' ))
             define( 'YOURLS_USERDIR', YOURLS_ABSPATH.'/user' );
+
+        // SQLite database file path (used when YOURLS_DB_DRIVER is 'sqlite')
+        if ($is_sqlite && !defined( 'YOURLS_DB_SQLITE_PATH' ))
+            define( 'YOURLS_DB_SQLITE_PATH', YOURLS_USERDIR.'/yourls.sqlite' );
 
         // URL of user directory
         if (!defined( 'YOURLS_USERURL' ))

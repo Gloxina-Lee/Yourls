@@ -56,7 +56,7 @@ class ConfigTest extends PHPUnit\Framework\TestCase {
     public function test_missing_mandatory_constant() {
         $this->expectException(YOURLS\Exceptions\ConfigException::class);
         $this->expectExceptionMessageMatches('/YOURLS_NOT_DEFINED_1337/');
-        (new \YOURLS\Config\Config())->check_mandatory_constants(['YOURLS_DB_USER', 'YOURLS_NOT_DEFINED_1337']);
+        (new \YOURLS\Config\Config())->check_mandatory_constants(['YOURLS_DB_PREFIX', 'YOURLS_NOT_DEFINED_1337']);
     }
 
     /**
@@ -64,7 +64,7 @@ class ConfigTest extends PHPUnit\Framework\TestCase {
      */
     public function test_defined_mandatory_constants() {
         $this->expectNotToPerformAssertions();
-        (new \YOURLS\Config\Config())->check_mandatory_constants(['YOURLS_DB_USER', 'YOURLS_SITE']);
+        (new \YOURLS\Config\Config())->check_mandatory_constants(['YOURLS_DB_PREFIX', 'YOURLS_SITE']);
     }
 
     /**

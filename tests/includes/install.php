@@ -59,6 +59,14 @@ function yut_drop_all_tables_if_local() {
         return;
 
     // If not running in Travis environment, drop any tables from the selected database prior to starting tests
+    if ( yourls_db_is_sqlite() ) {
+        $ydb = yourls_get_db('write-drop_tables_if_local');
+        foreach ( [ YOURLS_DB_TABLE_URL, YOURLS_DB_TABLE_OPTIONS, YOURLS_DB_TABLE_LOG ] as $table ) {
+            $ydb->perform( sprintf( 'DROP TABLE IF EXISTS `%s`', $table ) );
+        }
+        return;
+    }
+
     $tables = sprintf('`%s`,`%s`,`%s`', YOURLS_DB_TABLE_URL, YOURLS_DB_TABLE_OPTIONS, YOURLS_DB_TABLE_LOG);
     $sql = sprintf('DROP TABLE IF EXISTS %s', $tables);
     yourls_get_db('write-drop_tables_if_local')->perform($sql);

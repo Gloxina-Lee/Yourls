@@ -34,13 +34,20 @@ if( $search && $search_in && $search_in_text ) {
     $search_text     = $search;
     $search          = str_replace( '*', '%', '*' . $search . '*' );
     if( $search_in == 'all' ) {
-        $where['sql'] .= " AND `keyword` LIKE (:search)
-                        OR `url` LIKE (:search)
-                        OR `title` COLLATE utf8mb4_unicode_ci LIKE (:search) COLLATE utf8mb4_unicode_ci
-                        OR `ip` LIKE (:search) ";
+        if ( yourls_db_is_sqlite() ) {
+            $where['sql'] .= " AND (`keyword` LIKE (:search)
+                            OR `url` LIKE (:search)
+                            OR `title` LIKE (:search) COLLATE NOCASE
+                            OR `ip` LIKE (:search)) ";
+        } else {
+            $where['sql'] .= " AND `keyword` LIKE (:search)
+                            OR `url` LIKE (:search)
+                            OR `title` COLLATE utf8mb4_unicode_ci LIKE (:search) COLLATE utf8mb4_unicode_ci
+                            OR `ip` LIKE (:search) ";
+        }
     } else {
         $collate = '';
-        if( $search_in == 'title' ) {
+        if( $search_in == 'title' && !yourls_db_is_sqlite() ) {
             $collate = ' COLLATE utf8mb4_unicode_ci';
         }
         $where['sql'] .= " AND `$search_in` $collate LIKE (:search) $collate";

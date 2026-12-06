@@ -14,8 +14,9 @@ if ( !yourls_check_PDO() ) {
 }
 
 if ( !yourls_check_database_version() ) {
-    $error[] = yourls_s( '%s version is too old. Ask your server admin for an upgrade.', 'MySQL' );
-    yourls_debug_log( 'MySQL version: ' . yourls_get_database_version() );
+    $db_label = yourls_db_is_sqlite() ? 'SQLite' : 'MySQL';
+    $error[] = yourls_s( '%s version is too old. Ask your server admin for an upgrade.', $db_label );
+    yourls_debug_log( $db_label . ' version: ' . yourls_get_database_version() );
 }
 
 if ( !yourls_check_php_version() ) {

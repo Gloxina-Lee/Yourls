@@ -218,7 +218,7 @@ function yourls_get_stats($filter = 'top', $limit = 10, $start = 0) {
             break;
         case 'rand':
         case 'random':
-            $sort_by    = 'RAND()';
+            $sort_by    = yourls_db_is_sqlite() ? 'RANDOM()' : 'RAND()';
             $sort_order = '';
             break;
         case 'top':
