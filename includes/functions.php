@@ -368,6 +368,171 @@ function yourls_redirect_shorturl($url, $keyword) {
 }
 
 /**
+ * Check if root domain redirection is enabled
+ *
+ * @return bool
+ */
+function yourls_is_root_redirect_enabled(): bool {
+    $enabled = (string) yourls_get_option( 'root_redirect_enabled', '0' ) === '1';
+    return (bool) yourls_apply_filter( 'is_root_redirect_enabled', $enabled );
+}
+
+/**
+ * Sanitize and validate a root domain redirect target URL
+ *
+ * Allows only http:// and https:// URLs with a valid host. Bare domains without a scheme
+ * (e.g. "example.org") are normalized by prepending "https://". Returns an empty string if invalid.
+ *
+ * @param string $url Raw URL or domain input
+ * @return string     Sanitized URL, or empty string if invalid
+ */
+function yourls_sanitize_root_redirect_url( string $url ): string {
+    $url = trim( $url );
+    if ( $url === '' || preg_match( '/\s/', $url ) ) {
+        return '';
+    }
+
+    // Bare domain or host:port without an explicit scheme -> default to https://
+    $decoded      = yourls_decode_url_for_protocol_check( $url );
+    $has_protocol = yourls_get_protocol( $decoded ) !== '';
+    $is_host_port = (bool) preg_match( '/^[a-zA-Z0-9.-]+:\d+(\/|\?|#|$)/', $url );
+
+    if ( !$has_protocol || $is_host_port ) {
+        if ( str_starts_with( $url, '/' ) ) {
+            return '';
+        }
+        $url = 'https://' . $url;
+    }
+
+    // Sanitize for safe redirection (strips CRLF, enforces http:// or https://)
+    $url = yourls_sanitize_url_safe( $url, [ 'http://', 'https://' ] );
+    if ( $url === '' || !in_array( yourls_get_protocol( $url ), [ 'http://', 'https://' ], true ) ) {
+        return '';
+    }
+
+    $parsed = parse_url( $url );
+    if ( !is_array( $parsed ) || empty( $parsed['host'] ) ) {
+        return '';
+    }
+
+    return (string) yourls_apply_filter( 'sanitize_root_redirect_url', $url );
+}
+
+/**
+ * Check whether a root redirect target URL points back to the YOURLS site root itself
+ *
+ * Used to prevent infinite redirect loops when configuring or executing root domain redirection.
+ *
+ * @param string $url Sanitized target URL
+ * @return bool       True if the URL points to the YOURLS site root, false otherwise
+ */
+function yourls_root_redirect_points_to_self( string $url ): bool {
+    $site   = parse_url( yourls_get_yourls_site() );
+    $target = parse_url( $url );
+
+    if ( !is_array( $site ) || !is_array( $target ) ) {
+        return false;
+    }
+
+    $site_host   = strtolower( $site['host'] ?? '' );
+    $target_host = strtolower( $target['host'] ?? '' );
+    if ( $site_host === '' || $site_host !== $target_host ) {
+        return false;
+    }
+
+    $site_port   = $site['port'] ?? null;
+    $target_port = $target['port'] ?? null;
+    if ( $site_port !== $target_port ) {
+        return false;
+    }
+
+    $site_path   = rtrim( $site['path'] ?? '', '/' );
+    $target_path = rtrim( $target['path'] ?? '', '/' );
+
+    return $site_path === $target_path;
+}
+
+/**
+ * Get the configured root domain redirect target URL
+ *
+ * @return string Sanitized URL, or empty string if not set or invalid
+ */
+function yourls_get_root_redirect_url(): string {
+    $url = yourls_sanitize_root_redirect_url( (string) yourls_get_option( 'root_redirect_url', '' ) );
+    return (string) yourls_apply_filter( 'get_root_redirect_url', $url );
+}
+
+/**
+ * Get the configured HTTP status code for root domain redirection (301 or 302)
+ *
+ * @return int HTTP redirect status code (default 302)
+ */
+function yourls_get_root_redirect_code(): int {
+    $code = (int) yourls_get_option( 'root_redirect_code', 302 );
+    if ( !in_array( $code, [ 301, 302 ], true ) ) {
+        $code = 302;
+    }
+    return (int) yourls_apply_filter( 'get_root_redirect_code', $code );
+}
+
+/**
+ * Get the fallback redirect URL used when a short URL is not found or no keyword is given
+ *
+ * When root domain redirection is enabled and a valid target URL is configured, returns that target URL.
+ * Otherwise, returns YOURLS_SITE (YOURLS default behavior).
+ *
+ * @return string Redirect target URL
+ */
+function yourls_get_fallback_redirect_url(): string {
+    $url = YOURLS_SITE;
+
+    if ( yourls_is_root_redirect_enabled() ) {
+        $target = yourls_get_root_redirect_url();
+        if ( $target !== '' && !yourls_root_redirect_points_to_self( $target ) ) {
+            $url = $target;
+        }
+    }
+
+    return (string) yourls_apply_filter( 'fallback_redirect_url', $url );
+}
+
+/**
+ * Handle a direct request to the YOURLS root domain
+ *
+ * When root domain redirection is enabled with a valid target URL, sends an HTTP redirect to that URL
+ * and returns true. When disabled (or no valid target URL is configured), sends HTTP 403 Forbidden
+ * to match YOURLS default behavior and returns false.
+ *
+ * Note: Like yourls_redirect(), this function does not call exit/die so callers remain testable.
+ *
+ * @return bool True if redirected, false if 403 Forbidden was sent
+ */
+function yourls_handle_root_request(): bool {
+    yourls_do_action( 'pre_root_request' );
+
+    if ( yourls_is_root_redirect_enabled() ) {
+        $target = yourls_get_root_redirect_url();
+        if ( $target !== '' && !yourls_root_redirect_points_to_self( $target ) ) {
+            $code = yourls_get_root_redirect_code();
+            yourls_do_action( 'root_redirect', $target, $code );
+            yourls_redirect( $target, $code );
+            return true;
+        }
+    }
+
+    yourls_do_action( 'root_request_forbidden' );
+    yourls_status_header( 403 );
+    if ( !headers_sent() ) {
+        http_response_code( 403 );
+        yourls_content_type_header( 'text/html' );
+    }
+    if ( php_sapi_name() !== 'cli' ) {
+        echo '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><h1>403 Forbidden</h1></body></html>';
+    }
+    return false;
+}
+
+/**
  * Send an X-Robots-Tag header. See #3486
  *
  * @since 1.9.2
@@ -457,7 +622,7 @@ function yourls_status_header( $code = 200 ) {
     if( headers_sent() )
         return false;
 
-    $protocol = $_SERVER['SERVER_PROTOCOL'];
+    $protocol = $_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.0';
     if ( 'HTTP/1.1' != $protocol && 'HTTP/1.0' != $protocol )
         $protocol = 'HTTP/1.0';
 

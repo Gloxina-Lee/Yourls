@@ -57,6 +57,7 @@ function yourls_html_head( $context = 'index', $title = '' ) {
 
         case 'install':
         case 'new':
+        case 'settings':
         case 'upgrade':
             break;
     }
@@ -869,6 +870,10 @@ function yourls_html_menu() {
         $admin_links['plugins'] = array(
             'url'    => yourls_admin_url( 'plugins.php' ),
             'anchor' => yourls__( 'Manage Plugins' )
+        );
+        $admin_links['settings'] = array(
+            'url'    => yourls_admin_url( 'settings.php' ),
+            'anchor' => yourls__( 'Settings' )
         );
         $admin_sublinks['plugins'] = yourls_list_plugin_admin_pages();
     }

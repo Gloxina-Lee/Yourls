@@ -24,6 +24,12 @@ $request = yourls_get_request();
 // Now load required template and exit
 yourls_do_action( 'pre_load_template', $request );
 
+// Handle empty root requests routed through yourls-loader.php (e.g. custom rewrite rules)
+if ( '' === $request ) {
+    yourls_handle_root_request();
+    exit;
+}
+
 // Let's look at the request : what we want to catch here is "anything", or "anything+" / "anything+all" (stat page)
 preg_match( "@^(.+?)(\+(all)?)?/?$@", $request, $matches );
 $keyword   = isset($matches[1]) ? $matches[1] : null; // 'anything' whatever the request is (keyword, bookmarklet URL...)
@@ -65,5 +71,5 @@ if ( yourls_keyword_is_taken($keyword) or yourls_is_page($keyword) ) {
 // Past this point this is a request the loader could not understand : not a valid shorturl, not a bookmarklet
 yourls_do_action( 'redirect_keyword_not_found', $keyword );
 yourls_do_action( 'loader_failed', $request );
-yourls_redirect( YOURLS_SITE, 302 );
+yourls_redirect( yourls_get_fallback_redirect_url(), 302 );
 exit;
